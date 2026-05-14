@@ -1,0 +1,38 @@
+$schema: https://azuremlschemas.azureedge.net/promptflow/latest/Flow.schema.json
+environment:
+  python_requirements_txt: requirements.txt
+inputs:
+  chat_history:
+    type: list
+    is_chat_history: true
+    default: []
+  question:
+    type: string
+    is_chat_input: true
+outputs:
+  answer:
+    type: string
+    reference: ${chat.output}
+    is_chat_output: true
+nodes:
+- name: chat
+  type: llm
+  source:
+    type: code
+    path: chat.jinja2
+  inputs:
+    deployment_name: gpt-5-mini
+    temperature: 1
+    question: ${inputs.question}
+    contexts: ${retriever.output}
+  connection: azure_openai_connection14
+  api: chat
+- name: retriever
+  type: python
+  source:
+    type: code
+    path: retriever.py
+  inputs:
+    search_connection: azure_aisearch_connection14
+    query: ${inputs.chat_history}
+    index_name: rag-1778755714830
